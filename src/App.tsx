@@ -25,9 +25,13 @@ import {
   Youtube,
   Instagram,
   Menu,
-  X
+  X,
+  PenLine
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import Logo from './components/Logo';
+import PrivacyModal from './components/PrivacyModal';
+import ReadingListModal from './components/ReadingListModal';
 
 // --- Components ---
 
@@ -86,9 +90,10 @@ const Button = ({
 // --- Track Data ---
 
 const TRACK_CURRICULUM = {
-  "기본·종합": {
-    title: "아카데믹 스타트",
-    intro: "영국 유학을 준비하는 초기 단계에서 IELTS를 넘어선 학술적 읽기, 쓰기, 답변 역량을 종합적으로 다지는 기초 강화 프로그램입니다. 전공 미확정 상태에서도 학술적 사고의 틀을 탄탄히 구축할 수 있도록 설계되었습니다.",
+  "기본 종합": {
+    title: "기본 종합",
+    recommendedGrade: "Year 7 - 11",
+    intro: "영국 유학을 준비하는 초기 단계에서 IELTS 수준 이상의 학술적 읽기, 쓰기, 답변 역량을 종합적으로 다지는 기초 강화 프로그램입니다. 전공 미확정 상태에서도 학술적 사고의 틀을 탄탄히 구축할 수 있도록 설계되었습니다.",
     methodology: [
       "핵심 질문 중심의 리딩 프롬프트 분석",
       "논리적 구조의 단문 에세이 작성",
@@ -120,11 +125,12 @@ const TRACK_CURRICULUM = {
     pricing: {
       original: "1,200,000 KRW",
       discounted: "960,000 KRW",
-      note: "4월 런칭 기념 특가 20% 할인"
+      note: "런칭 기념 특가 20% 할인"
     }
   },
   "인문사회 심화": {
-    title: "인문사회 포커스",
+    title: "인문사회 심화",
+    recommendedGrade: "Year 12 이상 혹은 기본 종합을 수강한 학생",
     intro: "PPE, Law, History, Politics, Economics 등 고도의 텍스트 해석과 논증 역량이 요구되는 전공 지망생을 위한 심화 프로그램입니다. 인문사회 계열 특유의 비판적 사고와 정교한 논리 전개 방식을 체계적으로 훈련합니다.",
     methodology: [
       "학술 아티클 및 에세이 발췌문 정독",
@@ -157,11 +163,12 @@ const TRACK_CURRICULUM = {
     pricing: {
       original: "1,200,000 KRW",
       discounted: "960,000 KRW",
-      note: "4월 런칭 기념 특가 20% 할인"
+      note: "런칭 기념 특가 20% 할인"
     }
   },
-  "STEM·의대 심화": {
-    title: "STEM·의대 포커스",
+  "STEM, 의대 심화": {
+    title: "STEM, 의대 심화",
+    recommendedGrade: "Year 12 이상 혹은 기본 종합을 수강한 학생",
     intro: "STEM, Natural Sciences, Engineering, Medicine 등 데이터 분석과 학술적 설명 능력이 핵심인 전공 지망생을 위한 심화 프로그램입니다. 복잡한 과학적 개념을 논리적으로 구조화하여 전달하고, 심층적인 why/how 질문에 즉각적으로 대응하는 역량을 집중 배양합니다.",
     methodology: [
       "개념, 그래프, 데이터 기반 시나리오 분석",
@@ -194,12 +201,13 @@ const TRACK_CURRICULUM = {
     pricing: {
       original: "1,200,000 KRW",
       discounted: "960,000 KRW",
-      note: "4월 런칭 기념 특가 20% 할인"
+      note: "런칭 기념 특가 20% 할인"
     }
   },
   "영어 디스커션 심화": {
-    title: "영어 디스커션",
-    intro: "전 과정이 영어로 진행되며, 실전 Speaking, Discussion, Mini Debate 및 후속 질문 대응 역량 강화에 집중하는 특화 프로그램입니다. 학술적 내용을 이해하는 수준을 넘어, 자신의 논리를 영어로 즉각적이고 유창하게 표현하고자 하는 학생에게 최적화되어 있습니다.",
+    title: "영어 디스커션 심화",
+    recommendedGrade: "Year 12 이상 혹은 기본 종합을 수강한 학생",
+    intro: "전 과정이 영어로 진행되며, 실전 Speaking, Discussion, Mini Debate 및 후속 질문 대응 역량 강화에 집중하는 특화 프로그램입니다. 학술적 내용 이해를 바탕으로, 자신의 논리를 영어로 즉각적이고 유창하게 표현하고자 하는 학생에게 최적화되어 있습니다.",
     methodology: [
       "엄선된 리딩 프롬프트 사전 제공",
       "논리적 구조의 즉각적 구두 응답 훈련",
@@ -231,7 +239,7 @@ const TRACK_CURRICULUM = {
     pricing: {
       original: "1,200,000 KRW",
       discounted: "960,000 KRW",
-      note: "4월 런칭 기념 특가 20% 할인"
+      note: "런칭 기념 특가 20% 할인"
     }
   }
 };
@@ -556,7 +564,7 @@ const WaitlistForm = () => {
         <div className="md:col-span-2 space-y-2">
           <label className="text-sm font-bold text-gray-700">관심 클래스 <span className="text-red-500">*</span></label>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {["기본·종합", "인문사회 심화", "STEM·의대 심화", "영어 디스커션 심화"].map(c => (
+            {["기본 종합", "인문사회 심화", "STEM, 의대 심화", "영어 디스커션 심화"].map(c => (
               <label key={c} className="flex items-center gap-2 p-3 border border-gray-100 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
                 <input type="checkbox" name="interest" value={c} className="accent-brand" />
                 <span className="text-xs font-medium">{c}</span>
@@ -570,7 +578,7 @@ const WaitlistForm = () => {
           <textarea 
             name="message"
             className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-all h-32" 
-            placeholder="현재 영어 수준이나 궁금한 점을 적어주세요"
+            placeholder="본 프로그램 관련하여 추가로 궁금한 점이 있으시면 작성해주세요."
           ></textarea>
         </div>
         <div className="md:col-span-2 mt-4">
@@ -595,6 +603,8 @@ const WaitlistForm = () => {
 export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
+  const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
+  const [isReadingListModalOpen, setIsReadingListModalOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -610,9 +620,9 @@ export default function App() {
       {/* Navigation */}
       <nav className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-brand-light/90 backdrop-blur-md border-b border-brand-light/50' : 'bg-white/80 backdrop-blur-md border-b border-gray-100'}`}>
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src="/images/logo.png" alt="사람사랑유학원" className="h-12 w-auto" />
-          </div>
+          <a href="#" className="flex items-center gap-2">
+            <Logo />
+          </a>
           
           <div className="hidden md:flex items-center gap-8">
             <a href="#who" className="text-sm font-medium text-gray-600 hover:text-brand">대상</a>
@@ -733,12 +743,12 @@ export default function App() {
               <div className="relative z-20 group">
                 <div className="absolute -inset-4 bg-brand/5 rounded-[60px] blur-2xl group-hover:bg-brand/10 transition-colors duration-500" />
                 <div className="relative rounded-[50px] overflow-hidden shadow-2xl border-8 border-white">
-                  <img
-      src="/images/hero.jpg"
-      alt="Oxford University Architecture"
-      className="w-full h-[580px] object-cover group-hover:scale-105 transition-transform duration-1000"
-      referrerPolicy="no-referrer"
-      />
+                  <img 
+                    src="/images/hero.jpg" 
+                    alt="Cambridge University Architecture" 
+                    className="w-full h-[580px] object-cover group-hover:scale-105 transition-transform duration-1000"
+                    referrerPolicy="no-referrer"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
                 </div>
               </div>
@@ -779,19 +789,19 @@ export default function App() {
             <h2 className="text-3xl md:text-5xl font-bold mb-8 tracking-tight leading-tight">
               <Highlight>이런 학생들을 위해 설계되었습니다</Highlight>
             </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto text-lg leading-relaxed">점수 중심 영어를 넘어, 영국식 학업 수행 역량을 미리 준비해야 하는 학생</p>
+            <p className="text-gray-600 max-w-2xl mx-auto text-lg leading-relaxed">시험 점수 준비와 함께 영국식 학업 수행 역량을 미리 갖추고자 하는 학생</p>
           </div>
           
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
                 title: "옥스브리지 지망생",
-                desc: "단순 지식 암기를 넘어 교수와의 1:1 튜토리얼을 견딜 수 있는 사고력이 필요한 학생",
+                desc: "지식 암기를 벗어나 교수와의 1:1 튜토리얼을 견딜 수 있는 사고력이 필요한 학생",
                 icon: <GraduationCap className="w-6 h-6 text-brand" />
               },
               {
-                title: "영국 의대 준비생",
-                desc: "높은 학업 성취도와 더불어 복합적인 윤리적 판단과 인터뷰 대응 능력이 필요한 학생",
+                title: "메디컬 전공 준비생",
+                desc: "의대, 약대 등 높은 학업 성취도와 더불어 복합적인 윤리적 판단과 인터뷰 대응 능력이 필요한 학생",
                 icon: <ShieldCheck className="w-6 h-6 text-brand" />
               },
               {
@@ -977,15 +987,23 @@ export default function App() {
                     <BookOpen className="w-5 h-5" />
                   </div>
                   <h3 className="text-lg font-bold">
-                    <Highlight>기본·종합</Highlight>
+                    <Highlight>기본 종합</Highlight>
                   </h3>
                 </div>
-                <p className="text-sm text-gray-600 mb-8 leading-relaxed flex-grow">
+                <p className="text-sm text-gray-600 mb-6 leading-relaxed flex-grow">
                   영국 유학을 준비하는 학생이라면 흔히 관심 가질만한 주제를 가지고, 쓰기, 답변, 토론의 기본 틀을 다지는 프로그램
                 </p>
+                <div className="mt-auto pt-4 border-t border-gray-100 mb-6">
+                  <div className="text-[11px] font-bold text-gray-400 mb-1">
+                    수강 추천 학년
+                  </div>
+                  <p className="text-xs font-semibold text-gray-800 leading-relaxed">
+                    Year 7 - 11
+                  </p>
+                </div>
                 <button 
-                  onClick={() => setSelectedTrack("기본·종합")}
-                  className="inline-flex items-center justify-center gap-2 bg-brand text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-brand/90 transition-all mt-auto w-fit"
+                  onClick={() => setSelectedTrack("기본 종합")}
+                  className="inline-flex items-center justify-center gap-2 bg-brand text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-brand/90 transition-all w-fit"
                 >
                   상세보기 <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -1004,12 +1022,20 @@ export default function App() {
                     <Highlight>인문사회 심화</Highlight>
                   </h3>
                 </div>
-                <p className="text-sm text-gray-600 mb-8 leading-relaxed flex-grow">
+                <p className="text-sm text-gray-600 mb-6 leading-relaxed flex-grow">
                   문과 계열 전공 관심 학생이 글을 읽고 해석하고 논증하는 힘을 더 깊게 다지는 프로그램
                 </p>
+                <div className="mt-auto pt-4 border-t border-gray-100 mb-6">
+                  <div className="text-[11px] font-bold text-gray-400 mb-1">
+                    수강 추천 학년
+                  </div>
+                  <p className="text-xs font-semibold text-gray-800 leading-relaxed">
+                    Year 12 이상 혹은 기본 종합을 수강한 학생
+                  </p>
+                </div>
                 <button 
                   onClick={() => setSelectedTrack("인문사회 심화")}
-                  className="inline-flex items-center justify-center gap-2 bg-brand text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-brand/90 transition-all mt-auto w-fit"
+                  className="inline-flex items-center justify-center gap-2 bg-brand text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-brand/90 transition-all w-fit"
                 >
                   상세보기 <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -1025,15 +1051,23 @@ export default function App() {
                     <Search className="w-5 h-5" />
                   </div>
                   <h3 className="text-lg font-bold">
-                    <Highlight>STEM·의대 심화</Highlight>
+                    <Highlight>STEM, 의대 심화</Highlight>
                   </h3>
                 </div>
-                <p className="text-sm text-gray-600 mb-8 leading-relaxed flex-grow">
+                <p className="text-sm text-gray-600 mb-6 leading-relaxed flex-grow">
                   이과 계열 전공 관심 학생이 데이터와 과학적 자료를 분석하고 설명하는 힘을 더 깊게 다지는 프로그램
                 </p>
+                <div className="mt-auto pt-4 border-t border-gray-100 mb-6">
+                  <div className="text-[11px] font-bold text-gray-400 mb-1">
+                    수강 추천 학년
+                  </div>
+                  <p className="text-xs font-semibold text-gray-800 leading-relaxed">
+                    Year 12 이상 혹은 기본 종합을 수강한 학생
+                  </p>
+                </div>
                 <button 
-                  onClick={() => setSelectedTrack("STEM·의대 심화")}
-                  className="inline-flex items-center justify-center gap-2 bg-brand text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-brand/90 transition-all mt-auto w-fit"
+                  onClick={() => setSelectedTrack("STEM, 의대 심화")}
+                  className="inline-flex items-center justify-center gap-2 bg-brand text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-brand/90 transition-all w-fit"
                 >
                   상세보기 <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -1052,17 +1086,31 @@ export default function App() {
                     <Highlight>영어 디스커션 심화</Highlight>
                   </h3>
                 </div>
-                <p className="text-sm text-gray-600 mb-8 leading-relaxed flex-grow">
+                <p className="text-sm text-gray-600 mb-6 leading-relaxed flex-grow">
                   수업을 영어로 진행하며 스피킹, 토론, 답변 감각을 더 강하게 훈련하는 프로그램
                 </p>
+                <div className="mt-auto pt-4 border-t border-gray-100 mb-6">
+                  <div className="text-[11px] font-bold text-gray-400 mb-1">
+                    수강 추천 학년
+                  </div>
+                  <p className="text-xs font-semibold text-gray-800 leading-relaxed">
+                    Year 12 이상 혹은 기본 종합을 수강한 학생
+                  </p>
+                </div>
                 <button 
                   onClick={() => setSelectedTrack("영어 디스커션 심화")}
-                  className="inline-flex items-center justify-center gap-2 bg-brand text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-brand/90 transition-all mt-auto w-fit"
+                  className="inline-flex items-center justify-center gap-2 bg-brand text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-brand/90 transition-all w-fit"
                 >
                   상세보기 <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </Card>
+          </div>
+
+          <div className="mt-8 text-center">
+            <p className="text-xs md:text-sm text-gray-500">
+              *실제 수업 내용은 구성 인원의 관심사와 역량 등에 따라 유연하게 조정합니다.
+            </p>
           </div>
         </div>
       </section>
@@ -1173,6 +1221,150 @@ export default function App() {
         </div>
       </section>
 
+      {/* Measurable Outcomes Section */}
+      <section className="py-16 md:py-20 bg-gray-50/50">
+        <div className="max-w-7xl mx-auto px-6">
+          {/* Header Block */}
+          <div className="text-center mb-12 md:mb-16">
+            <SectionTag>MEASURABLE OUTCOMES</SectionTag>
+            <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight leading-tight text-gray-900">
+              본 과정을 통해 남는<br />
+              <Highlight>구체적인 결과물</Highlight>
+            </h2>
+            <p className="text-base md:text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
+              일회성 수업으로 끝나지 않습니다. 읽은 자료, 이해도 확인, 글쓰기와 수정 과정, 토론 및 피드백을 학생별로 축적합니다.
+            </p>
+          </div>
+
+          {/* 4 Output Cards Grid (2x2) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            {/* Card 1 */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0 }}
+              viewport={{ once: true }}
+              className="bg-white border border-gray-100 rounded-3xl p-7 md:p-8 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full group"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-10 h-10 bg-brand-light rounded-xl flex items-center justify-center text-brand">
+                    <BookOpen className="w-5 h-5 text-brand" />
+                  </div>
+                </div>
+                <div className="mb-5">
+                  <div className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+                    원서 2권 & 짧은 글 10개+
+                  </div>
+                  <div className="w-8 h-1 bg-brand rounded-full mt-3" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                  원서 완독과 다양한 글 읽기
+                </h3>
+                <p className="text-sm text-gray-600 leading-relaxed mb-4">
+                  학생의 수준과 관심 분야에 맞는 영어 원서를 완독하고, 아티클, 에세이, 단편, 논픽션 등 다양한 짧은 글을 읽습니다. 퀴즈와 수업 중 질문을 통해 어휘, 추론, 핵심 주장과 근거에 대한 이해를 확인합니다.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsReadingListModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100/90 text-emerald-800 border border-emerald-200/80 rounded-xl text-xs font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 active:scale-[0.98]"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>리딩 예시</span>
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Card 2 */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.08 }}
+              viewport={{ once: true }}
+              className="bg-white border border-gray-100 rounded-3xl p-7 md:p-8 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full group"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-10 h-10 bg-brand-light rounded-xl flex items-center justify-center text-brand">
+                    <PenLine className="w-5 h-5 text-brand" />
+                  </div>
+                </div>
+                <div className="mb-5">
+                  <div className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+                    에세이 라이팅 10편+
+                  </div>
+                  <div className="w-8 h-1 bg-brand rounded-full mt-3" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                  에세이 작성과 퇴고
+                </h3>
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  요약, 분석, 주장과 반론 등 다양한 형태의 에세이를 꾸준히 작성합니다. 개별 첨삭을 반영해 논리와 표현을 다듬고, 더 완성도 높은 수정본으로 발전시킵니다.
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Card 3 */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.16 }}
+              viewport={{ once: true }}
+              className="bg-white border border-gray-100 rounded-3xl p-7 md:p-8 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full group"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-10 h-10 bg-brand-light rounded-xl flex items-center justify-center text-brand">
+                    <MessageSquare className="w-5 h-5 text-brand" />
+                  </div>
+                </div>
+                <div className="mb-5">
+                  <div className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+                    토론 및 토의 3회
+                  </div>
+                  <div className="w-8 h-1 bg-brand rounded-full mt-3" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                  리서치, 논리 정리, 주장과 반박, 즉석 대응
+                </h3>
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  주어진 주제를 파악 후 이에 대한 리서치를 실행합니다. 찬반 논리를 정리하여 모의 디베이트를 준비합니다. 또한, 메디컬 계열의 경우 SJT를 토의 형태로 진행하여 입시를 대비합니다.
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Card 4 */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.24 }}
+              viewport={{ once: true }}
+              className="bg-white border border-gray-100 rounded-3xl p-7 md:p-8 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between h-full group"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-10 h-10 bg-brand-light rounded-xl flex items-center justify-center text-brand">
+                    <BarChart3 className="w-5 h-5 text-brand" />
+                  </div>
+                </div>
+                <div className="mb-5">
+                  <div className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+                    첨삭 및 학습 성취 리포트
+                  </div>
+                  <div className="w-8 h-1 bg-brand rounded-full mt-3" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">
+                  학생별 강점과 개선점 추적
+                </h3>
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  에세이 개별 첨삭과 함께 수업 참여도, 퀴즈 결과와 토론 수행을 종합적으로 확인합니다. 정기 리포트를 통해 학생의 강점, 개선점과 다음 학습 목표를 구체적으로 공유합니다.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* 6. How classes work */}
       <section id="how" className="py-24 bg-brand text-white rounded-t-[60px]">
         <div className="max-w-7xl mx-auto px-6">
@@ -1192,7 +1384,7 @@ export default function App() {
                 <Users className="w-8 h-8 text-white" />
               </div>
               <p className="text-2xl font-bold mb-3">소수 정예</p>
-              <p className="text-sm text-white/60 font-medium">최대 1:4 그룹 수업</p>
+              <p className="text-sm text-white/60 font-medium">최대 1:5 그룹 수업</p>
             </div>
             <div className="bg-white/10 p-10 rounded-[40px] border border-white/20 hover:bg-white/15 transition-all duration-300 text-center group">
               <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
@@ -1232,12 +1424,12 @@ export default function App() {
               <div className="relative group">
                 <div className="absolute -inset-4 bg-brand/5 rounded-[40px] blur-2xl group-hover:bg-brand/10 transition-colors duration-500" />
                 <div className="relative rounded-[32px] overflow-hidden shadow-2xl border-4 border-white bg-gray-50 aspect-[4/5]">
-                  <img
-      src="/images/mentor.jpg"
-      alt="김은택"
-      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
-      referrerPolicy="no-referrer"
-    />
+                  <img 
+                    src="/images/mentor.jpg" 
+                    alt="Mentor Kim Euntaek" 
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+                    referrerPolicy="no-referrer"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </div>
                 
@@ -1254,7 +1446,7 @@ export default function App() {
               <div className="space-y-10 text-gray-600 mb-16">
                 <div className="relative pl-8 border-l-2 border-brand/20">
                   <p className="text-lg leading-relaxed">
-                    케임브리지에서 Psychological and Behavioural Sciences를 전공하며, neuroscience부터 anthropology, political philosophy까지 다양한 분야를 깊이 공부했습니다. 이 경험을 바탕으로 단순한 영어 교정이 아니라 학생이 읽고, 생각하고, 쓰고, 답하고, 토론하는 방식 자체를 훈련하는 데 초점을 두고 지도합니다.
+                    케임브리지에서 Psychological and Behavioural Sciences를 전공하며, neuroscience부터 anthropology, political philosophy까지 다양한 분야를 깊이 공부했습니다. 이 경험을 바탕으로 표면적인 영어 교정이 아니라 학생이 읽고, 생각하고, 쓰고, 답하고, 토론하는 방식 자체를 훈련하는 데 초점을 두고 지도합니다.
                   </p>
                 </div>
                 
@@ -1411,11 +1603,11 @@ export default function App() {
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 mb-20">
             <div className="lg:col-span-5">
               <div className="flex items-center gap-2 mb-8">
-                <img src="/images/logo2.png" alt="사람사랑유학원" className="h-12 w-auto" />
+                <Logo variant="dark" />
               </div>
               <p className="text-white/50 max-w-sm mb-10 leading-relaxed text-sm">
                 영국식 학업 수행을 준비하는 학생을 위한 소수 정예 튜토리얼. 
-                단순한 입시를 넘어 대학에서의 실질적인 성공을 위한 지적 토대를 마련합니다.
+                입시 합격과 더불어 대학에서의 실질적인 성공을 위한 지적 토대를 마련합니다.
               </p>
               <div className="flex gap-3">
                 <a href="https://www.peopleloving.co.kr" target="_blank" rel="noopener noreferrer" className="w-11 h-11 bg-white/5 rounded-xl flex items-center justify-center hover:bg-brand hover:scale-110 transition-all duration-300 group">
@@ -1489,7 +1681,13 @@ export default function App() {
               
               <div className="flex items-center gap-8 text-[11px] font-bold tracking-wider uppercase">
                 <a href="#" className="text-white/40 hover:text-brand transition-colors">이용약관</a>
-                <a href="#" className="text-white/40 hover:text-brand transition-colors">개인정보처리방침</a>
+                <button 
+                  type="button"
+                  onClick={() => setIsPrivacyModalOpen(true)}
+                  className="text-white/40 hover:text-brand transition-colors text-left"
+                >
+                  개인정보처리방침
+                </button>
                 <button 
                   onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                   className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-white/10 transition-all group"
@@ -1501,6 +1699,18 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Privacy Policy Modal */}
+      <PrivacyModal 
+        isOpen={isPrivacyModalOpen} 
+        onClose={() => setIsPrivacyModalOpen(false)} 
+      />
+
+      {/* Reading List Modal */}
+      <ReadingListModal
+        isOpen={isReadingListModalOpen}
+        onClose={() => setIsReadingListModalOpen(false)}
+      />
     </div>
   );
 }
